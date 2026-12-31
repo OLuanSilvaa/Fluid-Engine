@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluid UI · Laboratório</title>
+<script defer src="./dist/fluid.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122544;font:15px/1.45 system-ui,sans-serif;background:#eef5fe;--fluid-color:#245df1}
+button,input{font:inherit}button{color:inherit}button:focus-visible{outline:3px solid #176bf3}
+#wall{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 8% 76%,#66dfff99,transparent 44%),radial-gradient(ellipse at 92% 95%,#bbb4ff,transparent 49%),linear-gradient(145deg,#f9fdff,#e5efff 70%)}
+header,main,footer{width:min(1080px,91%);margin:auto}
+header,footer,.row,.brand,.links,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:28px 0}.brand{font-size:23px;font-weight:780;letter-spacing:-1px;gap:10px}
+.brand svg{color:#2266fc}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+a{color:#26446d;text-decoration:none;font-size:14px;font-weight:600}a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:7%;padding:20px 0 26px;min-height:calc(100vh - 220px)}
+h1,h2,p{margin:0}h1{font-size:clamp(42px,4.8vw,70px);line-height:1;letter-spacing:-.065em;margin:12px 0 18px;font-weight:760}
+h1 em{color:#2464f5;font-style:normal}p{color:#486080;max-width:410px}h2{font-size:23px;letter-spacing:-.04em}
+small{font-size:11px;letter-spacing:.14em;font-weight:750;color:#275bee;text-transform:uppercase}
+#pass{margin:40px auto 14px;width:94%;max-width:405px;aspect-ratio:1.94;border-radius:30px;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:26px;color:white;--fluid-x:8deg;--fluid-y:-12deg;--fluid-side:#2854ce;background:radial-gradient(ellipse at 12% 0%,#b1f7ff99,transparent 43%),linear-gradient(122deg,#2683ff,#2534cd 69%,#644eef);border:1px solid #edfaff96;user-select:none}
+#pass svg.pattern{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;stroke-width:1.1;transform:none}
+#pass b{font-size:24px;letter-spacing:-1px}#pass small{color:white}#pass .mark{width:42px;height:42px}
+.controls{--fluid-opacity:.62;padding:30px 32px;--fluid-radius:30px}
+.controls.wide{padding:48px 38px}
+.controls label,.controls .line{display:flex;justify-content:space-between;align-items:center;gap:15px;font-weight:560;min-height:58px;border-bottom:1px solid #5880ab2d}
+.controls input[type=range]{width:42%;margin-left:auto}output{min-width:48px;text-align:right;color:#285bd6;font-size:14px;font-variant-numeric:tabular-nums}
+.plain{padding:9px;line-height:1;border:1px solid #fff9;border-radius:14px;background:#fff8;cursor:pointer}
+.plain:hover{background:white}.actions{margin-top:24px;flex-wrap:wrap}.actions .fl-button{flex:1;white-space:nowrap;--fluid-radius:15px}
+#options{--fluid-color:#54698e}.fl-window h2{cursor:grab}.fl-window p{margin:20px 0}
+.fl-dropdown label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 3px}
+.fl-dropdown .fl-button{width:100%;margin-top:10px}.fl-dropdown h2{font-size:18px}
+footer{padding:10px 0 22px;flex-wrap:wrap}footer .fl-button{padding:12px;width:52px;height:52px}.fl-dock{padding:10px 14px}
+.hint{font-size:13px;text-align:center;color:#466080;margin:22px 0 0}
+#feedback{font-size:13px;color:#415a7b}
+@media(max-width:830px){main{grid-template-columns:1fr;gap:32px;max-width:500px;padding:18px 0 30px}header{padding:18px 0}.controls{padding:22px}.links a:first-child{display:none}footer{justify-content:center}.actions .fl-button{font-size:14px}#pass{padding:18px}#pass b{font-size:20px}.controls.wide{padding:36px 24px}}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="wave" viewBox="0 0 32 32"><path d="M2 11C13 11 15 0 24 5M2 19C13 22 18 6 30 12M8 27C18 28 20 18 30 20" stroke-width="3.6"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 7 12 2 21 7V17L12 22 3 17ZM3 7 12 12 21 7M12 12V22"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12ZM2 12 12 17 22 12M2 17 12 22 22 17"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 2Q4 11 5 15A7 7 0 0 0 19 15Q20 11 12 2ZM9 15Q9 17 12 18"/></symbol>
+</defs></svg>
+<header><div class="brand"><svg><use href="#wave"/></svg>Fluid UI</div>
+<div class="links"><a href="./guia.html">Documentação</a><a href="./dist/fluid.js" download>Baixar JS ↓</a></div></header>
+<main>
+<div>
+<small>Laboratório de movimento</small>
+<h1>Vidro que<br><em>reage ao toque.</em></h1>
+<p>Incline o cartão, pressione os botões e ajuste a fluidez da animação.</p>
+<div id="pass" data-fluid-depth="10" data-fluid-tilt="16" data-fluid-pressure>
+<svg class="pattern" viewBox="0 0 400 210" preserveAspectRatio="none" id="curves"></svg>
+<div class="row"><svg class="mark"><use href="#wave"/></svg><small>01 / 03</small></div>
+<div class="row"><b>Fluid Glass</b><svg><use href="#box"/></svg></div>
+</div>
+<p class="hint">Mova o ponteiro sobre o cartão para incliná-lo.</p>
+</div>
+<div class="fl-glass controls" id="controls" data-fluid-magnet>
+<div class="row"><h2>Controles</h2><button class="plain" id="expand" aria-label="Alternar tamanho"><svg viewBox="0 0 24 24"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/></svg></button></div>
+<label>Fluidez<input class="fl-range" id="soft" type="range" value="100" min="0" max="130"><output>100%</output></label>
+<label>Profundidade<input class="fl-range" id="depth" type="range" value="10" min="0" max="26"><output>10 px</output></label>
+<label>Inclinação<input class="fl-range" id="tilt" type="range" value="16" min="0" max="35"><output>16°</output></label>
+<label>Cursor líquido<input type="checkbox" role="switch" class="fl-switch" id="cursor"></label>
+<label>Modo leve<input type="checkbox" role="switch" class="fl-switch" id="light"></label>
+<div class="actions">
+<button class="fl-button" data-fluid-toggle="menu" data-fluid-placement="top" data-fluid-pressure id="options">Opções ↑</button>
+<button class="fl-button" data-fluid-toggle="window" data-fluid-pressure id="launch">Abrir janela</button>
+</div>
+</div>
+</main>
+<footer>
+<div class="fl-group" aria-label="Cores">
+<button class="fl-button" style="--fluid-color:#225bf0" aria-label="Azul"><svg><use href="#drop"/></svg></button>
+<button class="fl-button" style="--fluid-color:#7843f3" aria-label="Violeta"><svg><use href="#layers"/></svg></button>
+<button class="fl-button" style="--fluid-color:#ec4082" aria-label="Rosa"><svg><use href="#wave"/></svg></button>
+</div>
+<span id="feedback" role="status">Passe entre os botões para unir as cores.</span>
+<div class="fl-dock fl-glass">
+<button aria-label="Derreter cartão" title="Derreter cartão" id="melt"><i class="fl-button" data-fluid-depth="4"><svg><use href="#drop"/></svg></i></button>
+<button aria-label="Alternar tamanho" title="Alternar tamanho" id="size"><i class="fl-button" data-fluid-depth="4" style="--fluid-color:#05a299"><svg><use href="#box"/></svg></i></button>
+<button aria-label="Restaurar" title="Restaurar" id="reset"><i class="fl-button" data-fluid-depth="4" style="--fluid-color:#536580">↺</i></button>
+</div>
+</footer>
+<div id="menu" class="fl-dropdown fl-glass" data-fluid-magnet hidden>
+<h2>Preferências</h2>
+<label>Reflexos <input type="checkbox" class="fl-switch" role="switch" id="shine" checked></label>
+<label>Movimento lento <input type="checkbox" class="fl-switch" role="switch" id="slow"></label>
+<button class="fl-button" data-fluid-close>Guardar</button>
+</div>
+<div id="window" class="fl-window fl-glass" hidden data-fluid-magnet role="dialog" aria-labelledby="title">
+<div class="row" data-fluid-drag><h2 id="title">Janela fluida</h2><button class="plain" data-fluid-close aria-label="Fechar">✕</button></div>
+<p>Arraste pelo título. Ao guardar, o painel e seu conteúdo voltam juntos para o botão de origem.</p>
+<button class="fl-button" data-fluid-pressure data-fluid-close>Guardar janela</button>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const by=id=>document.getElementById(id)
+  const card=by('pass')
+  const draw=()=>by('curves').innerHTML=Array.from({length:42},(_,i)=>'<path opacity="'+(.15+i*.01)+'" d="M-10 '+(130+i*3)+' C110 '+(160+i*3)+' 178 '+(-30+i*8)+' 270 '+(72+i*2)+' S391 '+(115-i*3)+' 438 '+(15-i*3)+'"/>').join('')
+  draw()
+  function sync(){
+    const degree=by('tilt').value,depth=by('depth').value
+    Fluid.tilt(card,degree)
+    Fluid.depth(card,depth)
+    by('soft').nextElementSibling.value=by('soft').value+'%'
+    by('depth').nextElementSibling.value=depth+' px'
+    by('tilt').nextElementSibling.value=degree+'°'
+    for(const id of ['window','menu']){
+      const node=by(id)
+      node.dataset.fluidity=by('soft').value/100
+      node.dataset.fluidDuration=by('slow').checked?1250:480
+      node.dataset.fluidQuality=by('light').checked?'light':'auto'
+    }
+  }
+  for(const id of ['soft','depth','tilt','slow','light'])by(id).oninput=sync
+  sync()
+  let stop
+  by('cursor').onchange=e=>{if(e.target.checked)stop=Fluid.cursor(document.body);else stop?.()}
+  by('shine').onchange=e=>by('curves').style.opacity=e.target.checked?1:0
+  by('expand').onclick=by('size').onclick=()=>Fluid.resize(by('controls'),el=>el.classList.toggle('wide'))
+  by('melt').onclick=()=>Fluid.melt(card,()=>card.querySelector('small').textContent='0'+(Number(card.querySelector('small').textContent[1])%3+1)+' / 03')
+  by('reset').onclick=()=>location.reload()
+  document.querySelectorAll('.fl-group button').forEach(btn=>btn.onclick=()=>{
+    document.body.style.setProperty('--fluid-color',btn.style.getPropertyValue('--fluid-color'))
+    by('feedback').textContent='Cor ativa · '+btn.ariaLabel
+  })
+})
+</script>
+</body></html>

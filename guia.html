@@ -1,0 +1,184 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fluid UI · Guia</title><style>body{max-width:800px;margin:auto;padding:38px 6% 80px;font:16px/1.65 system-ui;color:#152b4d;background:#f3f8ff}h1{font-size:48px;letter-spacing:-2px;margin:28px 0 0}h2{letter-spacing:-.75px;margin:48px 0 8px;line-height:1.2}a{color:#175ee3;text-decoration:none;font-weight:650}pre{overflow:auto;padding:14px 22px;border-radius:18px;background:#112344;color:#d6f4ff;line-height:1.55;font-size:14px}p{overflow-wrap:anywhere}</style><a href="index.html">← Laboratório</a> · <a href="dist/fluid.js" download>Baixar fluid.js</a><h1>Fluid UI</h1>
+
+<p>Componentes de vidro e movimento do Fluid OS para páginas HTML, aplicações web e Electron. Abra index.html para experimentar. Para ler o guia sem internet, abra guia.html. Os arquivos em dist já estão compilados. Não é preciso instalar dependências para usá-los.</p>
+
+<h2>1. Comece com um arquivo</h2>
+
+<p>Copie dist/fluid.js para a pasta do seu HTML. Salve este exemplo como teste.html e abra com dois cliques. O script já inclui estilos, ícones internos dos efeitos e shaders. O próprio conteúdo dos botões é definido pelo seu HTML.</p>
+
+<pre><code>
+&lt;!doctype html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;script defer src="./fluid.js"&gt;&lt;/script&gt;
+&lt;body style="background:linear-gradient(120deg,#b4dfff,#e5dcff);min-height:100vh"&gt;
+  &lt;button class="fl-button" type="button" data-fluid-toggle="opcoes"
+          data-fluid-pressure&gt;Opções&lt;/button&gt;
+  &lt;div id="opcoes" class="fl-glass fl-dropdown" hidden&gt;
+    &lt;label&gt;Som &lt;input class="fl-switch" type="checkbox" role="switch" checked&gt;&lt;/label&gt;
+    &lt;button type="button" class="fl-button" data-fluid-close&gt;Concluir&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+
+<p>A biblioteca se inicializa quando o DOM está pronto. Não carregue as duas distribuições na mesma página. Para usar a API global em outro script, coloque ambos com defer na ordem correta ou aguarde DOMContentLoaded.</p>
+
+<h2>2. Link público e módulos</h2>
+
+<p>Para publicar a pasta biblioteca como raiz de um repositório, inclua dist no commit, crie uma tag v1.0.0 e habilite uma hospedagem estática, por exemplo GitHub Pages. Troque os nomes abaixo pelo usuário e repositório reais. Se a pasta continuar dentro de outro projeto, acrescente biblioteca/ antes de dist/. Estes são modelos de URL, não endereços já publicados.</p>
+
+<pre><code>
+&lt;!-- GitHub Pages --&gt;
+&lt;script defer src="https://USUARIO.github.io/REPOSITORIO/dist/fluid.js"&gt;&lt;/script&gt;
+
+&lt;!-- Alternativa pelo jsDelivr com versão fixa --&gt;
+&lt;script defer src="https://cdn.jsdelivr.net/gh/USUARIO/REPOSITORIO@v1.0.0/dist/fluid.js"&gt;&lt;/script&gt;
+</code></pre>
+
+<p>O link exige conexão para o primeiro acesso. Para garantir funcionamento offline, sirva ou empacote uma cópia local. Evite URLs de visualização /blob/ do GitHub. Em Electron, use o arquivo local no renderer. Para Vue, React, Vite ou outro projeto com módulos, importe a versão ESM no cliente.</p>
+
+<pre><code>
+import * as Fluid from './dist/fluid.mjs'
+const controller = Fluid.bind('#abrir', '#janela')
+await controller.open()
+await controller.close()
+controller.destroy()
+</code></pre>
+
+<p>Use um servidor HTTP local para módulos, pois o navegador pode bloquear importações em file://. Em SSR carregue o módulo apenas após a montagem no navegador. Em telas dinâmicas use Fluid.init(container) após inserir o HTML, e controller.destroy() antes de remover o par. A inicialização procura os descendentes do container.</p>
+
+<h2>3. Dropdown e janela</h2>
+
+<p>O valor de data-fluid-toggle é o id sem #. Coloque hidden no painel para iniciar fechado. O conteúdo acompanha a superfície durante a abertura e o recolhimento. Um segundo clique durante o movimento reverte a trajetória com inércia. Esc fecha o painel. O dropdown também fecha ao clicar fora.</p>
+
+<pre><code>
+&lt;button class="fl-button" data-fluid-toggle="filtros"
+        data-fluid-placement="top"&gt;Filtros&lt;/button&gt;
+&lt;div id="filtros" hidden class="fl-glass fl-dropdown"
+     data-fluid-duration="520" data-fluidity="1.1"&gt;
+  &lt;label&gt;Somente favoritos &lt;input type="checkbox" class="fl-switch" role="switch"&gt;&lt;/label&gt;
+  &lt;button class="fl-button" data-fluid-close&gt;Aplicar&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;button class="fl-button" data-fluid-toggle="janela"&gt;Abrir janela&lt;/button&gt;
+&lt;div id="janela" hidden class="fl-glass fl-window" data-fluid-magnet
+     role="dialog" aria-labelledby="titulo"&gt;
+  &lt;h2 id="titulo" data-fluid-drag&gt;Minha janela&lt;/h2&gt;
+  &lt;div class="fl-scroll"&gt;Arraste o título para mover esta janela.&lt;/div&gt;
+  &lt;button class="fl-button" data-fluid-close&gt;Guardar&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+
+<p>Use auto, top ou bottom em data-fluid-placement. O modo auto escolhe o lado com espaço. As janelas ficam centralizadas por padrão. Posicione os painéis diretamente no body, longe de ancestrais com transform ou overflow que possam recortá-los. A janela é não modal. Para um modal completo gerencie o foco e a inatividade do fundo no aplicativo.</p>
+
+<h2>4. Controlar pelo JavaScript</h2>
+
+<p>Se precisar de opções JS, omita data-fluid-toggle nesse botão e use bind uma vez. O método recebe seletores CSS ou elementos. Um painel tem um único acionador registrado. Chamar bind de novo devolve o controlador existente.</p>
+
+<pre><code>
+const painel = Fluid.bind('#botao', '#painel', {
+  placement: 'bottom',
+  outside: true,
+  duration: 470,
+  fluidity: 1.15,
+  quality: 'auto'
+})
+document.querySelector('#painel').addEventListener('fluid:open', () =&gt; {
+  console.log('Painel aberto')
+})
+</code></pre>
+
+<p>• open(), close() e toggle() devolvem Promise&lt;boolean&gt;. O resultado é false quando a operação é revertida ou os elementos estão desconectados.</p>
+<p>• isOpen informa o destino atual mesmo durante a transição. Os eventos fluid:open e fluid:close são emitidos ao terminar.</p>
+<p>• destroy() remove a ligação. Fluid.finish() conclui a transição de janela ativa.</p>
+<p>• duration ou data-fluid-duration define milissegundos. O padrão é 480 na abertura e 360 ao guardar. Zero desativa a transição.</p>
+<p>• fluidity ou data-fluidity aceita de 0 a 1.3. O padrão é 1. Valores maiores aumentam ondulação e atraso.</p>
+<p>• quality ou data-fluid-quality aceita auto ou light. O modo leve usa o conteúdo ao vivo com escala, deslocamento e elasticidade.</p>
+
+<h2>5. Botões, switches e sliders</h2>
+
+<pre><code>
+&lt;button class="fl-button" data-fluid-pressure data-fluid-magnet
+        style="--fluid-color:#8042ed"&gt;Pressione aqui&lt;/button&gt;
+&lt;label&gt;Notificações &lt;input class="fl-switch" type="checkbox" role="switch"&gt;&lt;/label&gt;
+&lt;label&gt;Volume &lt;input class="fl-range" type="range" min="0" max="100" value="70"&gt;&lt;/label&gt;
+</code></pre>
+
+<p>Use eventos nativos click, input e change. O switch mantém checked, disabled e navegação por teclado. Ao alterar um range por código, dispare o evento input para sincronizar o preenchimento. Em formulários use type="button" nos botões que não enviam dados.</p>
+
+<p>• data-fluid-pressure afunda a superfície no ponto pressionado com mouse, toque ou caneta. Reserva o filtro CSS durante a pressão.</p>
+<p>• data-fluid-magnet aplica atração e tensão superficial. Em painéis fl-glass deforma o contorno. Evite overflow:hidden no painel e prefira um filho fl-scroll.</p>
+<p>• data-fluid-wall identifica um fundo fotográfico com background-image em um elemento fixo que cobre a tela. A lente da borda usa essa imagem quando disponível.</p>
+
+<h2>6. Inclinação e profundidade</h2>
+
+<pre><code>
+&lt;div id="cartao" data-fluid-tilt="16" data-fluid-depth="8"
+     style="padding:30px;border-radius:22px;background:#315afa;color:white;
+            --fluid-x:7deg;--fluid-y:-10deg;--fluid-side:#1841af"&gt;
+  &lt;strong&gt;Cartão com relevo&lt;/strong&gt;
+&lt;/div&gt;
+</code></pre>
+
+<pre><code>
+Fluid.depth('#cartao', 12)
+const removerInclinacao = Fluid.tilt('#cartao', 18)
+</code></pre>
+
+<p>A inclinação usa perspectiva CSS, de 0 a 45 graus. Os filhos diretos recebem translateZ. A espessura é uma extrusão visual de 0 a 32 camadas de sombra, com direção ajustada à inclinação. Use Fluid.depth(elemento, 0) para remover e removerInclinacao() para desligar o rastreamento. Para preservar transformações existentes use um contêiner exclusivo.</p>
+
+<h2>7. União líquida e dock</h2>
+
+<pre><code>
+&lt;div class="fl-group"&gt;
+  &lt;button class="fl-button" style="--fluid-color:#f23986"&gt;A&lt;/button&gt;
+  &lt;button class="fl-button" style="--fluid-color:#643aff"&gt;B&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class="fl-dock fl-glass" data-fluidity="1"&gt;
+  &lt;button aria-label="Arquivos"&gt;&lt;i class="fl-button" data-fluid-depth="4"&gt;A&lt;/i&gt;&lt;/button&gt;
+  &lt;button aria-label="Notas"&gt;&lt;i class="fl-button" data-fluid-depth="4"&gt;N&lt;/i&gt;&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+
+<p>Passe entre os botões do grupo para fundir os contornos. Use fl-vertical junto com fl-group para empilhar. Deixe de 8 a 20 px de espaço. O dock usa um elemento i por botão para levantar o centro sem soltar as laterais. Fluid.dock(elemento) inicializa um dock montado dinamicamente. Use grupos e docks separados.</p>
+
+<h2>8. Redimensionar, derreter e cursor</h2>
+
+<pre><code>
+Fluid.resize('#painel', el =&gt; el.classList.toggle('grande'))
+const pararCursor = Fluid.cursor(document.body, '#122344')
+pararCursor()
+await Fluid.melt(document.querySelector('#cartao'), () =&gt; {
+  document.querySelector('#cartao strong').textContent = 'Atualizado'
+}, 1500)
+</code></pre>
+
+<p>Defina a classe grande no seu CSS com outra largura ou altura. A alteração de layout em resize deve ser síncrona. O retorno pode ser uma Animation ou undefined. O cursor acompanha o mouse com uma cauda elástica e respeita campos editáveis. O efeito melt captura a aparência anterior e chama a função durante a animação. Sem WebGL, chama a função diretamente. Use um alvo com fundo próprio e uma atualização síncrona.</p>
+
+<h2>9. Tema</h2>
+
+<pre><code>
+:root {
+  --fluid-color: #2266ee;
+  --fluid-radius: 20px;
+  --fluid-opacity: .74;
+  --fluid-blur: 16px;
+  --fluid-perspective: 900px;
+  --fluid-lift: 9px;
+  --fluid-z: 10000;
+}
+</code></pre>
+
+<p>Aplique data-fluid-theme="dark" no painel ou em um ancestral para vidro escuro. Use cores hexadecimais de seis dígitos para sincronizar a cor do shader. O vidro fica mais visível sobre fundos com contraste.</p>
+
+<h2>10. Compatibilidade e desempenho</h2>
+
+<p>• A distribuição clássica funciona via file://. A biblioteca não busca arquivos remotos. Imagens e fontes externas que você adicionar continuam dependendo de suas próprias URLs.</p>
+<p>• O modo completo usa WebGL2, Popover e uma captura SVG do DOM. A captura é aproximada para pseudoelementos, fontes personalizadas, imagens externas, vídeos, iframes e canvas. Use light nesses casos. O DOM real volta ao fim da animação.</p>
+<p>• Há um renderizador compartilhado para painéis. Ao iniciar uma transição em outro painel a anterior é concluída. Redimensionar ou rolar a página também encerra a transição.</p>
+<p>• O modo de movimento reduzido do sistema desativa as animações principais. Use botões reais, rótulos e contraste adequado.</p>
+<p>• Se houver política CSP restritiva, verifique a permissão para os estilos inseridos e imagens data:. Não use HTML de origem desconhecida.</p>
+<p>• Para recompilar a partir do código-fonte use npm install e npm run build dentro de biblioteca. No repositório do Fluid OS com dependências presentes, execute node biblioteca/build.mjs na raiz. Para os testes, execute node biblioteca/test.mjs na raiz com Playwright e Chrome disponíveis.</p>
+</html>

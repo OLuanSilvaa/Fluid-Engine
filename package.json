@@ -1,0 +1,12 @@
+{
+  "name": "fluid-ui-local",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./dist/fluid.mjs",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}
