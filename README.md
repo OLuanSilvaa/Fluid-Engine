@@ -29,12 +29,11 @@ A biblioteca se inicializa quando o DOM está pronto. Não carregue as duas dist
 
 Para publicar a pasta biblioteca como raiz de um repositório, inclua dist no commit, crie uma tag v1.0.0 e habilite uma hospedagem estática, por exemplo GitHub Pages. Troque os nomes abaixo pelo usuário e repositório reais. Se a pasta continuar dentro de outro projeto, acrescente biblioteca/ antes de dist/. Estes são modelos de URL, não endereços já publicados.
 
-~~~html
-<!-- GitHub Pages -->
-<script defer src="https://USUARIO.github.io/REPOSITORIO/dist/fluid.js"></script>
+https://oluansilvaa.github.io/Fluid-Engine/
 
-<!-- Alternativa pelo jsDelivr com versão fixa -->
-<script defer src="https://cdn.jsdelivr.net/gh/USUARIO/REPOSITORIO@v1.0.0/dist/fluid.js"></script>
+~~~html
+<!-- Pelo jsDelivr com versão fixa -->
+<script src="https://cdn.jsdelivr.net/gh/OLuanSilvaa/Fluid-Engine@main/dist/fluid.js" defer></script>
 ~~~
 
 O link exige conexão para o primeiro acesso. Para garantir funcionamento offline, sirva ou empacote uma cópia local. Evite URLs de visualização /blob/ do GitHub. Em Electron, use o arquivo local no renderer. Para Vue, React, Vite ou outro projeto com módulos, importe a versão ESM no cliente.
